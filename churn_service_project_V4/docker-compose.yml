@@ -1,0 +1,36 @@
+version: '3.8'
+services:
+  redis:
+    image: "redis:alpine"
+    ports:
+      - "6379:6379"
+
+  mock_customers:
+    build:
+      context: .
+      dockerfile: ./services/mock_customers/Dockerfile
+    ports:
+      - "9001:9001"
+
+  mock_offers:
+    build:
+      context: .
+      dockerfile: ./services/mock_offers/Dockerfile
+    ports:
+      - "9000:9000"
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - REDIS_URL=redis://redis:6379/0
+      - CUSTOMER_API_URL=http://mock_customers:9001
+      - OFFERS_API_URL=http://mock_offers:9000
+    depends_on:
+      - redis
+      - mock_customers
+      - mock_offers
